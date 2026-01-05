@@ -35,8 +35,8 @@ class Customer {
   final String username;
   final int balance;
   final String tierId;
-  // Simplified location for list
   final String locationString;
+  final String? phone;
 
   Customer({
     required this.id,
@@ -45,6 +45,7 @@ class Customer {
     required this.balance,
     required this.tierId,
     required this.locationString,
+    this.phone,
   });
 
   factory Customer.fromJson(Map<String, dynamic> json) {
@@ -61,6 +62,7 @@ class Customer {
       balance: json['balance'] ?? 0,
       tierId: json['tier'] is Map ? json['tier']['_id'] : json['tier'],
       locationString: locStr,
+      phone: json['phone'],
     );
   }
 }

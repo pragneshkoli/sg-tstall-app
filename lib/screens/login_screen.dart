@@ -32,11 +32,23 @@ class _LoginScreenState extends State<LoginScreen> {
         ).user!.role;
         // Navigate based on detected role
         if (role == 'admin') {
-          Navigator.pushReplacementNamed(context, '/admin-dashboard');
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/admin-dashboard',
+            (route) => false,
+          );
         } else if (role == 'employee') {
-          Navigator.pushReplacementNamed(context, '/employee-dashboard');
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/employee-dashboard',
+            (route) => false,
+          );
         } else {
-          Navigator.pushReplacementNamed(context, '/customer-dashboard');
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/customer-dashboard',
+            (route) => false,
+          );
         }
       }
     } catch (e) {

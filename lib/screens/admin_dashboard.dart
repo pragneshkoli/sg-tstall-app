@@ -32,6 +32,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           'Admin Dashboard',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         foregroundColor: Colors.brown,
         elevation: 0,
@@ -40,7 +41,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             icon: Icon(Icons.logout),
             onPressed: () {
               Provider.of<AuthProvider>(context, listen: false).logout();
-              Navigator.pushReplacementNamed(context, '/');
+              Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
             },
           ),
         ],

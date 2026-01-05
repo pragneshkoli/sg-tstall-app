@@ -113,4 +113,22 @@ class AdminProvider with ChangeNotifier {
     await fetchCustomers(); // Refresh balances
     await fetchStats(); // Refresh stats
   }
+
+  Future<Map<String, dynamic>> fetchUserDetails(String userId) async {
+    try {
+      final data = await NetworkHelper.get('/admin/user/$userId');
+      return data;
+    } catch (e) {
+      print(e);
+      rethrow;
+    }
+  }
+
+  Future<void> updateCustomerProfile(
+    String userId,
+    Map<String, dynamic> data,
+  ) async {
+    await NetworkHelper.put('/admin/user/$userId', data);
+    await fetchCustomers();
+  }
 }

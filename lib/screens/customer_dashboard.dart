@@ -41,6 +41,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
           'My Office',
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         actions: [
