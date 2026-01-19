@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/customer_provider.dart';
 import '../providers/auth_provider.dart'; // For logout
 import '../screens/login_screen.dart';
+import 'profile_screen.dart';
 
 class CustomerDashboard extends StatefulWidget {
   @override
@@ -51,6 +52,13 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
               provider.fetchProfile();
               provider.fetchHistory();
             },
+          ),
+          IconButton(
+            icon: Icon(Icons.person_outline, color: Colors.black),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ProfileScreen()),
+            ),
           ),
           IconButton(
             icon: Icon(Icons.logout, color: Colors.red),

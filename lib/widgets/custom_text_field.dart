@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class CustomTextField extends StatelessWidget {
   final String label;
   final String? hint;
-  final IconData? icon;
+  final IconData? prefixIcon;
   final bool obscureText;
   final TextEditingController? controller;
   final Function(String)? onChanged;
@@ -12,12 +12,14 @@ class CustomTextField extends StatelessWidget {
   final TextInputType keyboardType;
   final Widget? suffixIcon;
   final bool isLast;
+  final bool enabled;
 
   const CustomTextField({
     Key? key,
     required this.label,
     this.hint,
-    this.icon,
+    IconData? prefixIcon,
+    IconData? icon, // Keep for backward compatibility
     this.obscureText = false,
     this.controller,
     this.onChanged,
@@ -26,7 +28,9 @@ class CustomTextField extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.suffixIcon,
     this.isLast = false,
-  }) : super(key: key);
+    this.enabled = true,
+  }) : this.prefixIcon = prefixIcon ?? icon,
+       super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -58,18 +62,22 @@ class CustomTextField extends StatelessWidget {
             controller: controller,
             obscureText: obscureText,
             keyboardType: keyboardType,
+            enabled: enabled,
             textInputAction: isLast
                 ? TextInputAction.done
                 : TextInputAction.next,
             onChanged: onChanged,
             onSaved: onSaved,
             validator: validator,
-            style: TextStyle(fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              color: enabled ? Colors.black87 : Colors.grey,
+            ),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: TextStyle(color: Colors.grey.shade400),
-              prefixIcon: icon != null
-                  ? Icon(icon, color: Colors.brown.shade300)
+              prefixIcon: prefixIcon != null
+                  ? Icon(prefixIcon, color: Colors.brown.shade300)
                   : null,
               suffixIcon: suffixIcon,
               border: OutlineInputBorder(
@@ -77,7 +85,7 @@ class CustomTextField extends StatelessWidget {
                 borderSide: BorderSide.none,
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: enabled ? Colors.white : Colors.grey.shade50,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 16,

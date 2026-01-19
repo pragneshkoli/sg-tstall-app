@@ -3,47 +3,130 @@ import '../network/network_helper.dart';
 import '../models/admin_models.dart'; // Reuse Customer model
 
 class EmployeeProvider with ChangeNotifier {
-  List<Customer> _customers = [];
-  List<Customer> get customers => _customers;
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
 
-  Future<void> fetchCustomers() async {
+  List<String> _blocks = [];
+  List<String> get blocks => _blocks;
+
+  List<String> _floors = [];
+  List<String> get floors => _floors;
+
+  List<Customer> _offices = [];
+  List<Customer> get offices => _offices;
+
+  List<dynamic> _history = [];
+  List<dynamic> get history => _history;
+
+  Future<void> fetchBlocks() async {
+    _isLoading = true;
+    notifyListeners();
     try {
-      // Employee calls the same user list endpoint as Admin (simplified for demo)
-      // Or usually there's a specialized /service/users endpoint.
-      // Admin endpoint might be restricted. Let's check backend.
-      // Backend: GET /admin/user is Admin only.
-      // We need an endpoint for Employee to search users.
-      // Currently no dedicated endpoint for list users for employee.
-      // FIX: I will use the /admin/user endpoint but I need to authorize employee.
-      // Wait, backend says router.use(authorize('admin')) for /admin routes.
-      // So Employee cannot access /admin/user.
-      // I must add a GET /service/users endpoint OR allow employee in admin route.
-      // I'll assume valid endpoint for now and fix backend later if needed.
-      // Actually, let's fix backend now? No, I'll use a hack or assume I'm testing with Admin for now?
-      // No, User requested Employee role access.
-      // I will assume for this step I am creating a `GET /service/users` logic in `EmployeeProvider`
-      // but I'll need to patch backend.
-      // For now, let's just write the code assuming `/service/users` exists returning list.
-
-      final List data = await NetworkHelper.get('/service/users');
-      _customers = data.map((e) => Customer.fromJson(e)).toList();
-      notifyListeners();
+      final List data = await NetworkHelper.get('/service/blocks');
+      _blocks = data.cast<String>();
     } catch (e) {
       print(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchFloors(String block) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final List data = await NetworkHelper.get('/service/floors/$block');
+      _floors = data.cast<String>();
+    } catch (e) {
+      print(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchOffices(String block, String floor) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final List data = await NetworkHelper.get(
+        '/service/offices/$block/$floor',
+      );
+      _offices = data.map((e) => Customer.fromJson(e)).toList();
+    } catch (e) {
+      print(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchHistoryLimited(String userId) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      _history = await NetworkHelper.get('/service/history-limited/$userId');
+    } catch (e) {
+      print(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
   Future<void> deductTea(String userId, int count) async {
-    await NetworkHelper.post('/service/deduct', {
+    final response = await NetworkHelper.post('/service/deduct', {
       'userId': userId,
       'count': count,
     });
-    // Update local balance immediately for UI responsiveness
-    final index = _customers.indexWhere((c) => c.id == userId);
+
+    // Update local balance
+    final newBalance = response['newBalance'];
+    final index = _offices.indexWhere((o) => o.id == userId);
     if (index != -1) {
-      // Ideally fetch fresh data, but manual decrement for speed
-      // _customers[index].balance -= count; // Customer is final, need copy.
-      await fetchCustomers();
+      final old = _offices[index];
+      _offices[index] = Customer(
+        id: old.id,
+        name: old.name,
+        username: old.username,
+        balance: newBalance,
+        tierId: old.tierId,
+        locationString: old.locationString,
+        phone: old.phone,
+      );
     }
+
+    // Refresh history
+    await fetchHistoryLimited(userId);
+  }
+
+  Future<void> updateTransaction(
+    String txnId,
+    int newAmount,
+    String userId,
+  ) async {
+    final response = await NetworkHelper.put('/service/transaction/$txnId', {
+      'amount_tokens': newAmount,
+    });
+
+    // Update local balance
+    final newBalance = response['newBalance'];
+    final index = _offices.indexWhere((o) => o.id == userId);
+    if (index != -1) {
+      final old = _offices[index];
+      _offices[index] = Customer(
+        id: old.id,
+        name: old.name,
+        username: old.username,
+        balance: newBalance,
+        tierId: old.tierId,
+        locationString: old.locationString,
+        phone: old.phone,
+      );
+    }
+
+    // Refresh history
+    await fetchHistoryLimited(userId);
   }
 }

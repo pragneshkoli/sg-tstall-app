@@ -4,6 +4,7 @@ class User {
   final String name;
   final String role;
   final String token;
+  final String? phone;
 
   User({
     required this.id,
@@ -11,6 +12,7 @@ class User {
     required this.name,
     required this.role,
     required this.token,
+    this.phone,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class User {
       name: json['name'] ?? '',
       role: json['role'] ?? '',
       token: json['token'] ?? '',
+      phone: json['phone'],
     );
   }
 }

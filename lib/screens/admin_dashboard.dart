@@ -5,6 +5,7 @@ import '../providers/auth_provider.dart';
 import 'manage_users_screen.dart';
 import 'manage_employees_screen.dart';
 import 'manage_tiers_screen.dart';
+import 'profile_screen.dart';
 
 class AdminDashboard extends StatefulWidget {
   @override
@@ -37,6 +38,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
         foregroundColor: Colors.brown,
         elevation: 0,
         actions: [
+          IconButton(
+            icon: Icon(Icons.person_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ProfileScreen()),
+            ),
+          ),
           IconButton(
             icon: Icon(Icons.logout),
             onPressed: () {

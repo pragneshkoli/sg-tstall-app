@@ -40,6 +40,86 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<void> fetchProfile() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final response = await NetworkHelper.get('/auth/profile');
+
+      // Update local user data but keep the existing token
+      if (_user != null) {
+        _user = User(
+          id: _user!.id,
+          username: _user!.username,
+          name: response['name'] ?? _user!.name,
+          role: _user!.role,
+          token: _user!.token,
+          phone: response['phone'],
+        );
+      } else {
+        // This case might happen if auto-login is improved later
+        _user = User.fromJson(response);
+      }
+
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      print('Fetch Profile Error: $e');
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateProfile(String name, String phone) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final response = await NetworkHelper.put('/auth/profile', {
+        'name': name,
+        'phone': phone,
+      });
+
+      // Update local user data but keep the existing token
+      if (_user != null) {
+        _user = User(
+          id: _user!.id,
+          username: _user!.username,
+          name: response['name'] ?? _user!.name,
+          role: _user!.role,
+          token: _user!.token,
+          phone: response['phone'] ?? _user!.phone,
+        );
+      }
+
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> updatePassword(String oldPassword, String newPassword) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      await NetworkHelper.put('/auth/password', {
+        'oldPassword': oldPassword,
+        'newPassword': newPassword,
+      });
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> logout() async {
     _user = null;
     final prefs = await SharedPreferences.getInstance();

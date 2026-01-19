@@ -57,10 +57,14 @@ class Customer {
 
     return Customer(
       id: json['_id'],
-      name: json['name'],
-      username: json['username'],
+      name: json['name'] ?? 'Unknown',
+      username: json['username'] ?? '',
       balance: json['balance'] ?? 0,
-      tierId: json['tier'] is Map ? json['tier']['_id'] : json['tier'],
+      tierId: json['tier'] != null
+          ? (json['tier'] is Map
+                ? json['tier']['_id']
+                : json['tier'].toString())
+          : '',
       locationString: locStr,
       phone: json['phone'],
     );
